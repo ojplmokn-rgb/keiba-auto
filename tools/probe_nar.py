@@ -7,6 +7,6 @@ for d, b in [('2026/12/11', 19), ('2026/12/10', 19)]:
     i = t.find('id="lotoPos"')
     print('\n===', r.status_code, u, i)
     if i >= 0:
-        seg = t[i:i+5000]
-        print('TEXT:', BeautifulSoup(seg, 'html.parser').get_text(' | ', strip=True)[:1200])
-        print('RAW:', re.sub(r'\s+', ' ', seg)[:2500])
+        seg = t[i:i+9000]
+        print('TEXT:', BeautifulSoup(seg, 'html.parser').get_text(' | ', strip=True)[:3000])
+        pass
