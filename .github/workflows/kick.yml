@@ -1,0 +1,28 @@
+name: keiba-kick
+# 見張り：常駐ランナーが動いていなければ起動する（GitHubの時刻指定は遅れることがあるので、何度も見に来る）
+on:
+  schedule:
+    - cron: '*/20 * * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  kick:
+    runs-on: ubuntu-latest
+    steps:
+      - name: ランナーが動いているか確認して、止まっていれば起動
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          n=0
+          for s in in_progress queued pending waiting requested; do
+            c=$(gh api "repos/$REPO/actions/workflows/runner.yml/runs?status=$s&per_page=5" --jq '.total_count')
+            n=$((n + c))
+          done
+          echo "動いている／待っているランナー：$n"
+          if [ "$n" -eq 0 ]; then
+            gh workflow run runner.yml --repo "$REPO" --ref main && echo "ランナーを起動しました"
+          fi

@@ -1,0 +1,56 @@
+name: keiba-runner
+# 常駐ランナー：中央①〜④・WIN5・南関東トリプル馬単を時刻どおりに動かす（runner.py）
+# 1回あたり最長約5時間半。終わるときに次のランナーを自分で起動する。止まっていたら keiba-kick が起こす。
+on:
+  workflow_dispatch:
+    inputs:
+      test_min:
+        description: 'テスト用：何分で終わるか（空なら通常）'
+        required: false
+        default: ''
+      test_tasks:
+        description: 'テスト用：時刻に関係なく動かす仕事（カンマ区切り）'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: keiba-runner
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install -r requirements.txt
+      - name: ドライブからデータを取ってくる
+        run: python -c "import gdown; gdown.download_folder(id='1yb9be0kpev2fAHBjeKY4QMEDu2NAwpXW', output='drive_jra', quiet=True)" || echo "ドライブのデータを取れませんでした"
+      - name: 実行
+        env:
+          KEIBA_BASE: data
+          DRIVE_DIR: drive_jra
+          REPORT_MD: report_jra.md
+          REPORT_WIN5: report_win5.md
+          TZ: Asia/Tokyo
+          PYTHONUNBUFFERED: '1'
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          if [ -n "${{ github.event.inputs.test_min }}" ]; then
+            python triple_auto.py check || true
+            python runner.py test ${{ github.event.inputs.test_min }} "${{ github.event.inputs.test_tasks }}"
+          else
+            python runner.py
+          fi

@@ -1,0 +1,8 @@
+pandas
+numpy
+scipy
+lightgbm
+requests
+beautifulsoup4
+lxml
+gdown

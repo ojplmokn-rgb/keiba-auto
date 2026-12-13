@@ -292,13 +292,21 @@ def predict():
     if datetime.now(JST) > deadline - timedelta(minutes=2):
         print('締切に間に合わないので、今日は記録しません。'); return
 
-    M = json.load(open(f'{DRV}/w5_model.json'))
+    mp = f'{DRV}/w5_model.json' if os.path.exists(f'{DRV}/w5_model.json') else 'models/w5_model.json'
+    M = json.load(open(mp))
+    print('使うモデル：', mp, '（オッズだけの代わりのモデル）' if not M['MF'] else '')
     MF, TH = M['MF'], np.array(M['TH'])
     MED, MU, SD = pd.Series(M['MED'], dtype=float), pd.Series(M['MU']), pd.Series(M['SD'])
     BETA, SLO, SHI, K = np.array(M['BETA']), M['SLO'], M['SHI'], M['K']
-    JK = pd.read_csv(f'{DRV}/w5_jockey.csv').set_index('jockey')
-    TK = pd.read_csv(f'{DRV}/w5_trainer.csv').set_index('trainer')
-    HK = pd.read_csv(f'{DRV}/w5_horse.csv', dtype={'horse_id': str, 'last_date': str}).set_index('horse_id')
+    def _tab(name, key, **kw):
+        f = f'{DRV}/{name}'
+        if os.path.exists(f):
+            return pd.read_csv(f, **kw).set_index(key)
+        return pd.DataFrame(columns=['n', 'w', 'ex', 'last_date', 'last_rank', 'last_pop']).rename_axis(key)
+    JK = _tab('w5_jockey.csv', 'jockey')
+    TK = _tab('w5_trainer.csv', 'trainer')
+    HK = _tab('w5_horse.csv', 'horse_id', dtype={'horse_id': str, 'last_date': str})
+    NEED_HIST = any(f in MF for f in ['通算出走', '通算勝率', '前走着順', '5走平均着差', '同条件出走'])
     today_dt = pd.Timestamp(datetime.now(JST).date())
 
     def prior(tab, v):
@@ -336,7 +344,7 @@ def predict():
         df['前回あり'], df['h_last_rank'], df['h_last_pop'], df['h_days'] = zip(*hl)
         rows = []
         for hid in df['horse_id']:
-            pr = horse_hist(hid, today_dt) if hid else None
+            pr = horse_hist(hid, today_dt) if (hid and NEED_HIST) else None
             o = {}
             if pr is not None:
                 o['通算出走'] = np.log1p(len(pr))

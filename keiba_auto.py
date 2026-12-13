@@ -1289,8 +1289,8 @@ def notify_result(log, day):
     notify(day, '\n'.join(L))
 
 def save_to_github(msg):
-    """GitHub Actionsで動いているときだけ、記録をその場で保存する"""
-    if not os.environ.get('GITHUB_ACTIONS'):
+    """GitHub Actionsで動いているときだけ、記録をその場で保存する（常駐ランナーのときはランナーがまとめて保存）"""
+    if not os.environ.get('GITHUB_ACTIONS') or os.environ.get('KEIBA_RUNNER'):
         return
     import subprocess
     def git(*a):
@@ -1312,7 +1312,7 @@ def run_live(window):
     例：'-13:50' は13:50まで、'13:50-16:45' は予想時刻が13:50以降のレースを16:45まで担当"""
     import subprocess
     pk = f'{S5_DIR}/day_{TODAY:%Y%m%d}.pkl'
-    if os.environ.get('GITHUB_ACTIONS'):
+    if os.environ.get('GITHUB_ACTIONS') and not os.environ.get('KEIBA_RUNNER'):
         for _ in range(18):                                   # 朝の準備がまだなら、最大90分待つ（二重に作らないため）
             if os.path.exists(pk) or not race_list(TODAY):
                 break
