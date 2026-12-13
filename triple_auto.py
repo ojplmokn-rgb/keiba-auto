@@ -158,7 +158,11 @@ def predict():
             print('1つ目のレースの発走に間に合わないので、今日は記録しません'); continue
         rows, msg = [], [f'**{TODAY[:4]}-{TODAY[4:6]}-{TODAY[6:]} {JO[jo]} トリプル馬単**（{datetime.now(JST):%H:%M}の単勝オッズ・途中経過）', '']
         for k, rid in enumerate(rids, 1):
-            o, st = odds_now(rid)
+            for _ in range(5):                       # 読めないときは1分おきに5回まで読み直す
+                o, st = odds_now(rid)
+                if not o.empty:
+                    break
+                time.sleep(60)
             if o.empty:
                 print(f'{rid}：オッズが読めませんでした'); sys.exit(1)
             o = o.sort_values('人気')
