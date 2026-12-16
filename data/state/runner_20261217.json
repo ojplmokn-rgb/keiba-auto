@@ -10,5 +10,11 @@
   "last_rc": 0,
   "last_end": "07:30",
   "done": true
+ },
+ "中央_予想": {
+  "tries": 1,
+  "last_rc": 0,
+  "last_end": "08:30",
+  "done": true
  }
 }
