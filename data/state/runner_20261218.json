@@ -40,5 +40,11 @@
   "last_rc": 0,
   "last_end": "19:10",
   "done": true
+ },
+ "中央_答え合わせ2": {
+  "tries": 1,
+  "last_rc": 0,
+  "last_end": "22:00",
+  "done": true
  }
 }
