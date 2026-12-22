@@ -22,5 +22,11 @@
   "last_rc": 0,
   "last_end": "11:00",
   "done": true
+ },
+ "中央_答え合わせ1": {
+  "tries": 1,
+  "last_rc": 0,
+  "last_end": "21:31",
+  "done": true
  }
 }
