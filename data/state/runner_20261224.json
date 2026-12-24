@@ -34,5 +34,11 @@
   "last_rc": 0,
   "last_end": "18:00",
   "done": true
+ },
+ "トリプル_記録": {
+  "tries": 1,
+  "last_rc": 0,
+  "last_end": "19:15",
+  "done": true
  }
 }
