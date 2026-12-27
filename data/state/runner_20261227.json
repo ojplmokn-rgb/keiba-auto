@@ -46,5 +46,11 @@
   "last_rc": 0,
   "last_end": "22:00",
   "done": true
+ },
+ "WIN5_答え合わせ2": {
+  "tries": 1,
+  "last_rc": 0,
+  "last_end": "22:05",
+  "done": true
  }
 }
